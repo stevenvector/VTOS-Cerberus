@@ -1,0 +1,151 @@
+// VTOS Cerberus — Service Desk data model
+// Client = the customer org. ClientApp = a specific site/app of that client.
+// Each ClientApp has a unique apiKey used by the embedded widget to post tickets.
+
+generator client {
+  provider = "prisma-client-js"
+  output   = "../node_modules/.prisma/client"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+// ---------- Auth ----------
+
+enum UserRole {
+  ADMIN
+  AGENT
+  VIEWER
+}
+
+model User {
+  id            String   @id @default(cuid())
+  email         String   @unique
+  name          String?
+  passwordHash  String
+  role          UserRole @default(AGENT)
+  isActive      Boolean  @default(true)
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+  lastLoginAt   DateTime?
+
+  ticketsAssigned Ticket[] @relation("AssignedAgent")
+  ticketEvents    TicketEvent[]
+}
+
+// ---------- Clients & Apps ----------
+
+enum LicenseStatus {
+  ACTIVE
+  EXPIRED
+  SUSPENDED
+  CANCELLED
+}
+
+model Client {
+  id            String        @id @default(cuid())
+  name          String
+  contactName   String?
+  contactEmail  String
+  contactPhone  String?
+  notes         String?
+  licenseStatus LicenseStatus @default(ACTIVE)
+  licenseStart  DateTime      @default(now())
+  licenseEnd    DateTime
+  lastReminderSentAt DateTime?
+  createdAt     DateTime      @default(now())
+  updatedAt     DateTime      @updatedAt
+
+  apps    ClientApp[]
+  tickets Ticket[]
+}
+
+model ClientApp {
+  id          String   @id @default(cuid())
+  clientId    String
+  name        String
+  description String?
+  // The unique API key the embedded widget uses to authenticate ingest calls.
+  // Stored hashed at rest; the plaintext value is only shown once at creation.
+  apiKeyHash  String   @unique
+  apiKeyLast4 String   // for display ("ck_••••abcd")
+  url         String?  // canonical URL of the app/site
+  isActive    Boolean  @default(true)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  client  Client   @relation(fields: [clientId], references: [id], onDelete: Cascade)
+  tickets Ticket[]
+
+  @@index([clientId])
+}
+
+// ---------- Tickets ----------
+
+enum TicketStatus {
+  LOGGED         // default — newly received from a client app
+  IN_PROGRESS
+  AWAITING_CLIENT
+  RESOLVED
+  CLOSED
+  REJECTED
+}
+
+enum TicketPriority {
+  LOW
+  NORMAL
+  HIGH
+  CRITICAL
+}
+
+model Ticket {
+  id           String         @id @default(cuid())
+  reference    String         @unique  // human-friendly ID, e.g. CER-000123
+  clientId     String
+  appId        String
+  status       TicketStatus   @default(LOGGED)
+  priority     TicketPriority @default(NORMAL)
+  title        String
+  description  String
+
+  // Who reported it (end user of the client's app)
+  reporterName  String?
+  reporterEmail String?
+
+  // App-side context
+  pagePath     String?  // e.g. "/checkout"
+  userAgent    String?
+  appVersion   String?
+  // Structured error/log payload from the widget (stack trace, breadcrumbs, etc.)
+  errorData    Json?
+
+  assignedToId String?
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+  resolvedAt   DateTime?
+
+  client     Client    @relation(fields: [clientId], references: [id], onDelete: Cascade)
+  app        ClientApp @relation(fields: [appId], references: [id], onDelete: Cascade)
+  assignedTo User?     @relation("AssignedAgent", fields: [assignedToId], references: [id])
+  events     TicketEvent[]
+
+  @@index([clientId, status, createdAt])
+  @@index([appId, createdAt])
+  @@index([status, createdAt])
+}
+
+// Audit trail of changes / comments on a ticket
+model TicketEvent {
+  id        String   @id @default(cuid())
+  ticketId  String
+  actorId   String?
+  type      String   // "STATUS_CHANGE", "COMMENT", "ASSIGNED", etc.
+  data      Json
+  createdAt DateTime @default(now())
+
+  ticket Ticket @relation(fields: [ticketId], references: [id], onDelete: Cascade)
+  actor  User?  @relation(fields: [actorId], references: [id])
+
+  @@index([ticketId, createdAt])
+}

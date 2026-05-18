@@ -1,0 +1,42 @@
+@import url('https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700&family=Inter:wght@400;500;600;700&display=swap');
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  color-scheme: dark;
+}
+
+html, body {
+  background: #0a0a0b;
+  color: #e7e5e4;
+  font-family: 'Inter', system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+.font-display { font-family: 'Cinzel', Georgia, serif; letter-spacing: 0.02em; }
+
+/* Brand button */
+.btn-ember {
+  @apply inline-flex items-center justify-center rounded-md px-5 py-2.5 font-medium
+         text-cerberus-ink bg-gradient-to-b from-cerberus-flame to-cerberus-ember
+         shadow-lg shadow-cerberus-ember/20 hover:brightness-110 transition;
+}
+.btn-ghost {
+  @apply inline-flex items-center justify-center rounded-md px-5 py-2.5 font-medium
+         border border-cerberus-line text-cerberus-bone hover:border-cerberus-flame/60 transition;
+}
+.panel {
+  @apply rounded-xl border border-cerberus-line bg-cerberus-panel;
+}
+.input {
+  @apply w-full rounded-md border border-cerberus-line bg-cerberus-ink px-3 py-2 text-cerberus-bone
+         focus:outline-none focus:border-cerberus-flame/60 focus:ring-1 focus:ring-cerberus-flame/40;
+}
+.label {
+  @apply block text-sm font-medium text-cerberus-mute mb-1;
+}
+.badge {
+  @apply inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium border;
+}

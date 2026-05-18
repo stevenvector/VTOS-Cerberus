@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>VTOS Cerberus — Embed example</title>
+  <style>
+    body { background:#0a0a0b; color:#e7e5e4; font-family: Inter, system-ui, sans-serif; margin:0; padding:40px; }
+    .wrap { max-width: 720px; margin: 0 auto; }
+    code { background:#141417; border:1px solid #262629; padding:2px 6px; border-radius:6px; }
+    pre { background:#141417; border:1px solid #262629; padding:14px; border-radius:10px; overflow:auto; }
+    h1 { font-family: Cinzel, Georgia, serif; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <h1>Cerberus embed — example</h1>
+    <p>Drop the snippet below into any page of a registered client app. A floating "Report a bug" button will appear, bottom-right.</p>
+    <pre>&lt;script
+  src="https://cerberus.vtos.co.za/widget.js"
+  data-cerberus-key="ck_YOUR_KEY"
+  defer&gt;&lt;/script&gt;</pre>
+    <p>To pipe runtime errors into Cerberus automatically:</p>
+    <pre>window.addEventListener('error', function (e) {
+  if (window.Cerberus) window.Cerberus.report({
+    title: e.message,
+    errorData: { stack: e.error && e.error.stack, source: e.filename, line: e.lineno },
+  })
+})</pre>
+
+    <!-- For local dev, point at your dev server's ingest endpoint -->
+    <script
+      src="/widget.js"
+      data-cerberus-key="ck_REPLACE_ME"
+      data-cerberus-endpoint="/api/ingest/ticket"
+      defer></script>
+  </div>
+</body>
+</html>
