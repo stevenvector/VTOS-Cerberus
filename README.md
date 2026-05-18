@@ -4,22 +4,13 @@ The watchdog for your applications — a central error & bug-report service desk
 
 Each client and each of their apps is registered in Cerberus; each app gets a unique API key. A drop-in branded report widget runs on the client's app and pipes bug reports back to one central desk, tagged with client, app, page, and error context. If a client's license lapses, ingest is blocked automatically and renewal reminders go out via email.
 
-## Repo layout
-
-```
-VTOS Cerberus/
-├── README.md                 ← this file
-└── cerberus/                 Nuxt 4 + Vue 3 + TS + Tailwind + Prisma + Postgres
-    ├── DEPLOY.md             ← step-by-step Vercel deploy guide
-    └── …
-```
+Built with **Nuxt 4 + Vue 3 + TypeScript + Tailwind + Prisma + Postgres**.
 
 ## Local dev
 
 Prereqs: Node 22+, Postgres reachable.
 
 ```powershell
-cd cerberus
 copy .env.example .env
 # edit .env — set DATABASE_URL, NUXT_SESSION_PASSWORD, SEED_ADMIN_*
 
@@ -36,7 +27,7 @@ Then visit:
 
 ## Deploy to Vercel
 
-See [cerberus/DEPLOY.md](cerberus/DEPLOY.md).
+See [DEPLOY.md](DEPLOY.md).
 
 ## How a ticket gets in
 
@@ -56,14 +47,14 @@ The widget auto-derives the ingest endpoint from its own URL, so wherever `widge
 
 - Status `ACTIVE` and `licenseEnd > now` → ingest accepted.
 - Anything else → ingest endpoint returns **HTTP 402**, no ticket is written.
-- The daily `renewal-reminders` job emails clients at 30 / 14 / 7 / 1 days before expiry.
+- The daily renewal-reminder job emails clients at 30 / 14 / 7 / 1 days before expiry.
   Locally it runs via Nitro scheduled tasks; on Vercel it runs via Vercel Cron hitting `/api/cron/renewal-reminders`.
 
 ## Key files
 
-- [cerberus/prisma/schema.prisma](cerberus/prisma/schema.prisma) — data model
-- [cerberus/server/api/ingest/ticket.post.ts](cerberus/server/api/ingest/ticket.post.ts) — public ingest endpoint
-- [cerberus/public/widget.js](cerberus/public/widget.js) — drop-in client widget
-- [cerberus/server/tasks/renewal-reminders.ts](cerberus/server/tasks/renewal-reminders.ts) — email reminder task
-- [cerberus/app/middleware/admin.ts](cerberus/app/middleware/admin.ts) — admin route guard
-- [cerberus/app/components/CerberusLogo.vue](cerberus/app/components/CerberusLogo.vue) — brand mark
+- [prisma/schema.prisma](prisma/schema.prisma) — data model
+- [server/api/ingest/ticket.post.ts](server/api/ingest/ticket.post.ts) — public ingest endpoint
+- [public/widget.js](public/widget.js) — drop-in client widget
+- [server/tasks/renewal-reminders.ts](server/tasks/renewal-reminders.ts) — email reminder task
+- [app/middleware/admin.ts](app/middleware/admin.ts) — admin route guard
+- [app/components/CerberusLogo.vue](app/components/CerberusLogo.vue) — brand mark

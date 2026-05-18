@@ -9,15 +9,15 @@ First-deploy checklist. Read top to bottom.
 
 ## 1. Push the repo to GitHub
 
-The `cerberus/` directory is the deployable root. Make sure it's committed.
+The Nuxt app lives at the repo root. Make sure everything is committed and pushed to `main`.
 
 ## 2. Create the Vercel project
 
 Either:
 
-**A. GitHub integration (recommended)** — Import the repo, set **Root Directory** to `cerberus` if it's in a subfolder, framework preset auto-detects as Nuxt.
+**A. GitHub integration (recommended)** — Import the repo. Leave **Root Directory** at the default (`/`). Framework preset should auto-detect as Nuxt.js.
 
-**B. CLI** — From inside `cerberus/`:
+**B. CLI** — From the repo root:
 ```bash
 vercel link
 ```
